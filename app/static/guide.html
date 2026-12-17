@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knowledge Intelligence System: User Guide</title>
+<meta name="claude:search" content="An interactive guide to a small RAG (retrieval-augmented generation) app built with Flask, LangChain, Groq, ChromaDB and local embeddings. Click through the architecture, upload and question flows, a code walkthrough of every file, the models and libraries, interview questions and a future roadmap. Similar to a project README or course handbook.">
+<style>
+:root{--bg:#f1f4f5;--panel:#fff;--ink:#15232b;--soft:#4a5d67;--rule:#cfd9dd;--teal:#0f766e;--mark:#f4c95d;--code:#e8eef0;--side:#15232b;--sideink:#e9f0f2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f171c;--panel:#17232a;--ink:#e6eef1;--soft:#9fb2bb;--rule:#2b3b44;--teal:#4fd1c5;--code:#0c1317;--side:#0a1115;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f171c;--panel:#17232a;--ink:#e6eef1;--soft:#9fb2bb;--rule:#2b3b44;--teal:#4fd1c5;--code:#0c1317;--side:#0a1115;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style",serif;line-height:1.2;margin:0 0 .5em}
+h1{font-size:2rem}h2{font-size:1.4rem;margin-top:1.6em}h3{font-size:1.1rem}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);color:var(--sideink);padding:22px 14px;position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow:auto}
+nav b{display:block;font:600 1.05rem Georgia,serif;margin:0 8px 14px}
+nav a{display:block;color:var(--sideink);text-decoration:none;padding:8px 10px;border-radius:6px;opacity:.8}
+nav a:hover{opacity:1;background:rgba(255,255,255,.08)}
+nav a.on{opacity:1;background:var(--mark);color:#15232b;font-weight:600}
+main{padding:34px clamp(16px,5vw,56px) 60px;max-width:900px}
+.lead{font-size:1.1rem;color:var(--soft)}
+p,li{max-width:70ch}
+code{font:.88em ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;font:.85rem/1.5 ui-monospace,Menlo,Consolas,monospace;margin:12px 0}
+pre code{background:none;padding:0}
+.box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;margin:12px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:7px 14px}
+button:hover{border-color:var(--teal)}
+button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.93rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--soft);font-weight:600}
+.split{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
+.flist{display:flex;flex-direction:column;gap:6px}
+.flist button{text-align:left}
+details{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+svg text{fill:var(--ink);font:13px system-ui,sans-serif}
+svg .t{font-weight:600}svg .s{fill:var(--soft);font-size:11.5px}
+svg .b{fill:var(--panel);stroke:var(--rule)}svg .c{fill:#d6efec;stroke:var(--teal)}svg .p{fill:#e4defa;stroke:#7a63d6}
+svg .c~text,svg .p~text{fill:#15232b}svg .c~.s,svg .p~.s{fill:#3d4f58}
+svg g[data-f]{cursor:pointer}svg g[data-f]:hover rect{stroke-width:2}
+svg line{stroke:var(--soft);stroke-width:1.2}
+.road label{display:block;padding:4px 0}
+@media(max-width:800px){.app{grid-template-columns:1fr}nav{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}nav b{width:100%}.split{grid-template-columns:1fr}.flist{flex-direction:row;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav id="nav"><b>Knowledge Intelligence System</b>
+<a href="/">Back to the app</a>
+<a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#flow">How it works</a><a href="#files">Code walkthrough</a><a href="#stack">Models and libraries</a><a href="#run">Run and configure</a><a href="#interview">Interview prep</a><a href="#roadmap">Future roadmap</a></nav>
+<main>
+
+<section id="v-overview">
+<h1>Knowledge Intelligence System</h1>
+<p class="lead">A small app where you upload documents and ask questions about them. Answers come from your files, with the file name and page shown.</p>
+<h2>Yes, this is RAG</h2>
+<p>An LLM only knows what it was trained on. It has never seen your PDF. RAG (retrieval-augmented generation) fixes that without retraining the model:</p>
+<ol><li><b>Retrieve:</b> find the parts of your documents that match the question.</li><li><b>Augment:</b> paste those parts into the prompt as context.</li><li><b>Generate:</b> the LLM writes an answer using only that context.</li></ol>
+<div class="box"><b>Stack in one line:</b> Flask (web) + LangChain (glue) + Groq gpt-oss-20b (answers) + MiniLM (embeddings, local and free) + ChromaDB (vector store) + S3 or a local folder (original files).</div>
+<p>Use the menu to explore. In <b>Code walkthrough</b>, click any file to see what its code does.</p>
+</section>
+
+<section id="v-architecture" hidden>
+<h1>Architecture</h1>
+<p class="lead">Click any box to jump to its code.</p>
+<svg viewBox="0 0 680 400" width="100%" role="img" aria-label="Architecture: web UI, Flask backend with four parts, four external services">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+<g data-f="web"><rect class="b" x="240" y="10" width="200" height="52" rx="8"/><text class="t" x="340" y="32" text-anchor="middle">Web UI</text><text class="s" x="340" y="50" text-anchor="middle">HTML, CSS, JS</text></g>
+<line x1="340" y1="62" x2="340" y2="86" marker-end="url(#ar)"/>
+<rect class="b" x="20" y="88" width="640" height="116" rx="12" stroke-dasharray="4 3"/>
+<text class="t" x="38" y="108">Flask backend (app/main.py)</text>
+<g data-f="main"><rect class="c" x="40" y="124" width="140" height="62" rx="8"/><text class="t" x="110" y="148" text-anchor="middle">Upload route</text><text class="s" x="110" y="166" text-anchor="middle">POST /upload</text></g>
+<g data-f="main"><rect class="c" x="190" y="124" width="140" height="62" rx="8"/><text class="t" x="260" y="148" text-anchor="middle">Doc processor</text><text class="s" x="260" y="166" text-anchor="middle">load + chunk</text></g>
+<g data-f="main"><rect class="c" x="340" y="124" width="140" height="62" rx="8"/><text class="t" x="410" y="148" text-anchor="middle">Query route</text><text class="s" x="410" y="166" text-anchor="middle">POST /query</text></g>
+<g data-f="llm"><rect class="c" x="490" y="124" width="140" height="62" rx="8"/><text class="t" x="560" y="148" text-anchor="middle">RAG service</text><text class="s" x="560" y="166" text-anchor="middle">LangChain</text></g>
+<g stroke-width="1.2"><line x1="110" y1="204" x2="110" y2="248" marker-end="url(#ar)"/><line x1="260" y1="204" x2="260" y2="248" marker-end="url(#ar)"/><line x1="410" y1="204" x2="410" y2="248" marker-end="url(#ar)"/><line x1="560" y1="204" x2="560" y2="248" marker-end="url(#ar)"/></g>
+<g data-f="storage"><rect class="p" x="40" y="250" width="140" height="62" rx="8"/><text class="t" x="110" y="274" text-anchor="middle">Amazon S3</text><text class="s" x="110" y="292" text-anchor="middle">original files</text></g>
+<g data-f="vector"><rect class="p" x="190" y="250" width="140" height="62" rx="8"/><text class="t" x="260" y="274" text-anchor="middle">MiniLM</text><text class="s" x="260" y="292" text-anchor="middle">local embeddings</text></g>
+<g data-f="vector"><rect class="p" x="340" y="250" width="140" height="62" rx="8"/><text class="t" x="410" y="274" text-anchor="middle">ChromaDB</text><text class="s" x="410" y="292" text-anchor="middle">vector store</text></g>
+<g data-f="llm"><rect class="p" x="490" y="250" width="140" height="62" rx="8"/><text class="t" x="560" y="274" text-anchor="middle">Groq LLM</text><text class="s" x="560" y="292" text-anchor="middle">gpt-oss-20b</text></g>
+<text class="s" x="40" y="344">Arrows show the main dependency of each part, not every call. S3 falls back to the local uploads folder if AWS is not set.</text>
+</svg>
+<h2>Two ideas to remember</h2>
+<ul><li><b>One shelf per user:</b> each browser gets an ID that separates S3 paths, ChromaDB collections and chat memory.</li><li><b>Same embedding model both ways:</b> documents and questions must be turned into numbers by the same model, or similarity search is meaningless.</li></ul>
+</section>
+
+<section id="v-flow" hidden>
+<h1>How it works</h1>
+<div class="tabs"><button class="on" data-t="up">Upload a file</button><button data-t="q">Ask a question</button></div>
+<ol id="t-up">
+<li><b>Browser sends the file.</b> <code>uploadFile()</code> in <code>app.js</code> posts it to <code>/upload</code>.</li>
+<li><b>Validate.</b> The name goes through <code>secure_filename</code>, and the extension must be .pdf, .txt, .md or .docx.</li>
+<li><b>Load and split.</b> <code>process_document()</code> picks a loader, then <code>RecursiveCharacterTextSplitter</code> makes chunks of 1000 characters with 150 overlap.</li>
+<li><b>Save the original.</b> <code>storage.upload_bytes()</code> writes <code>users/&lt;id&gt;/&lt;file&gt;</code> to S3 or <code>uploads/</code>.</li>
+<li><b>Remove old chunks.</b> <code>delete_source()</code> clears earlier chunks of the same file name, so re-uploads do not duplicate.</li>
+<li><b>Embed and store.</b> <code>add_documents()</code> turns each chunk into 384 numbers with MiniLM and saves it in the user’s Chroma collection.</li>
+</ol>
+<ol id="t-q" hidden>
+<li><b>Browser sends the question.</b> <code>POST /query</code> with <code>{"message": "..."}</code>.</li>
+<li><b>Rewrite follow-ups.</b> If there is chat history, <code>_condense()</code> turns “Where is it?” into a standalone question. No history means no extra LLM call.</li>
+<li><b>Retrieve.</b> <code>similarity_search()</code> returns the 4 closest chunks from ChromaDB.</li>
+<li><b>Build context.</b> Chunks are joined as <code>[file] text</code> blocks.</li>
+<li><b>Generate.</b> <code>ANSWER_PROMPT | llm | StrOutputParser()</code> runs. The prompt says: answer only from the context, otherwise say it was not found.</li>
+<li><b>Remember.</b> The question and answer are added to history, and only the last 6 pairs are kept.</li>
+<li><b>Return sources.</b> File and page pairs are de-duplicated (PDF pages are shifted by +1) and shown as chips.</li>
+</ol>
+</section>
+
+<section id="v-files" hidden>
+<h1>Code walkthrough</h1>
+<p class="lead">Pick a file. Snippets are shortened, and the full code is in the project folder.</p>
+<div class="split"><div class="flist" id="flist"></div><div id="fdetail" class="box"></div></div>
+</section>
+
+<section id="v-stack" hidden>
+<h1>Models and libraries</h1>
+<div class="tw"><table>
+<tr><th>Item</th><th>What it does</th><th>Setting here</th></tr>
+<tr><td>Groq</td><td>Hosts open-source LLMs and runs them very fast. Free tier with an API key.</td><td>Key in <code>GROQ_API_KEY</code></td></tr>
+<tr><td>openai/gpt-oss-20b</td><td>The LLM that writes answers. An open-weight model from OpenAI with about 21 billion parameters, of which only about 3.6 billion are active per token (mixture of experts), so it is fast. It is a reasoning model: it thinks before it answers.</td><td>temperature 0.2 (low, so answers stay factual)</td></tr>
+<tr><td>all-MiniLM-L6-v2</td><td>Embedding model. Turns text into 384 numbers that capture meaning. About 90 MB, runs on your CPU, no key.</td><td>Downloaded on first upload</td></tr>
+<tr><td>ChromaDB</td><td>Vector database. Stores chunks with their numbers and finds the closest ones.</td><td>Saved in <code>chroma_db/</code>, collection <code>user_&lt;id&gt;</code></td></tr>
+<tr><td>LangChain</td><td>Connects prompts, the LLM, loaders, splitters and Chroma.</td><td>Uses <code>prompt | llm | parser</code> pipes</td></tr>
+<tr><td>RecursiveCharacterTextSplitter</td><td>Splits at paragraphs, then sentences, then words.</td><td>1000 size, 150 overlap</td></tr>
+<tr><td>pypdf, docx2txt</td><td>Read text from PDF and Word files.</td><td>Used through LangChain loaders</td></tr>
+<tr><td>Flask</td><td>Small Python web framework for the pages and API.</td><td>Port 8080, 25 MB upload limit</td></tr>
+<tr><td>boto3</td><td>Official Python library for AWS S3.</td><td>Only used if all AWS values are set</td></tr>
+<tr><td>python-dotenv</td><td>Loads <code>.env</code> values into the program.</td><td>Keeps secrets out of code</td></tr>
+</table></div>
+<h2>Compared with the course session</h2>
+<p>Kept: Flask, ChromaDB, LangChain, Groq, the splitter, S3 through boto3, and the models, services and config layout. Changed: the Groq model (gpt-oss-20b instead of Llama 3.3 70B), free local embeddings instead of OpenAI, plain LangChain pipes instead of the removed <code>ConversationalRetrievalChain</code>, windowed memory instead of buffer memory, optional S3, per-user data, and source chips.</p>
+</section>
+
+<section id="v-run" hidden>
+<h1>Run and configure</h1>
+<ol><li>Create an environment: <code>conda create -n llm_app python=3.11</code> then <code>conda activate llm_app</code>.</li><li><code>pip install -r requirements.txt</code></li><li>Copy <code>.env.example</code> to <code>.env</code> and set <code>GROQ_API_KEY</code>.</li><li><code>python app/main.py</code>, then open <code>http://localhost:8080</code>.</li></ol>
+<div class="tw"><table><tr><th>.env value</th><th>Meaning</th></tr>
+<tr><td>GROQ_API_KEY</td><td>Required. From console.groq.com/keys.</td></tr>
+<tr><td>GROQ_MODEL</td><td>Model name. Set to openai/gpt-oss-20b in this setup (the code default is llama-3.3-70b-versatile).</td></tr>
+<tr><td>EMBEDDING_MODEL</td><td>Default sentence-transformers/all-MiniLM-L6-v2.</td></tr>
+<tr><td>AWS keys, region, S3_BUCKET_NAME</td><td>Fill all to use S3, leave empty for local storage.</td></tr>
+<tr><td>SECRET_KEY, PORT</td><td>Cookie signing key and server port.</td></tr></table></div>
+<h2>Troubleshooting</h2>
+<ul><li><b>Version conflicts:</b> use a fresh environment, then loosen the pin of the conflicting package.</li><li><b>“GROQ_API_KEY is missing”:</b> <code>.env</code> must sit next to <code>requirements.txt</code>.</li><li><b>“No text found”:</b> scanned PDFs need OCR first.</li><li><b>Changed the embedding model:</b> delete <code>chroma_db/</code> and re-upload, because vectors from different models cannot be mixed.</li></ul>
+</section>
+
+<section id="v-interview" hidden>
+<h1>Interview prep</h1>
+<div class="box"><b>Be honest about origin.</b> Say: “I built a RAG app based on a course project, then modernised it with free local embeddings, updated LangChain, and per-user separation.” Interviewers care that you can explain it.</div>
+<details><summary>Why chunk size 1000 and overlap 150?</summary><p>Big chunks mix topics and dilute matches. Tiny chunks lose context. Overlap stops an idea being cut at a boundary. These are starting values you tune by testing.</p></details>
+<details><summary>What is an embedding?</summary><p>A list of numbers (384 here) that represents the meaning of text. Similar meanings give nearby numbers. Documents and questions must use the same model.</p></details>
+<details><summary>How do you reduce hallucination?</summary><p>The prompt limits answers to the retrieved context and allows “not found”, temperature is low, and sources are shown. Next steps are reranking and RAGAS evaluation.</p></details>
+<details><summary>Why RAG instead of fine-tuning?</summary><p>Documents change often and are private. RAG updates by re-indexing, is cheaper, and can cite sources. Fine-tuning bakes knowledge into the model and is hard to update.</p></details>
+<details><summary>How would you scale it for a company?</summary><p>Real login, a scope tag (common or project) with metadata filters, a managed vector database, background indexing, caching, monitoring and HTTPS.</p></details>
+<details><summary>Why gpt-oss-20b?</summary><p>It has open weights, is small and fast because only a few billion parameters are active per token, and runs on Groq’s free tier. Because it is a reasoning model, it can be slower per answer than a plain chat model, and the question-rewriting step adds a second call on follow-ups. Switching models only needs a change to GROQ_MODEL.</p></details>
+<details><summary>What are the limits of this version?</summary><p>Basic retrieval only (no reranking or hybrid search), anonymous users, in-memory chat history lost on restart, no OCR, no evaluation yet.</p></details>
+</section>
+
+<section id="v-roadmap" hidden>
+<h1>Future roadmap</h1>
+<p class="lead">Tick items as you finish them. Ticks are saved in this browser.</p>
+<div class="road" id="road"></div>
+</section>
+
+</main>
+</div>
+<script>
+const FILES=[
+{id:"config",n:"config.py",r:"All settings in one place, read from .env so secrets stay out of code.",p:["load_dotenv loads .env from the project root.","RAG tuning lives here: chunk size, overlap, how many chunks to retrieve, how many turns of memory.","s3_enabled() returns True only if all three S3 values exist, and this decides S3 or local storage."],c:String.raw`CHUNK_SIZE = 1000
+CHUNK_OVERLAP = 150
+TOP_K = 4          # chunks retrieved per question
+MEMORY_TURNS = 6   # past Q&A pairs sent to the LLM
+
+def s3_enabled():
+    return all([AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, S3_BUCKET_NAME])`},
+{id:"vector",n:"models/vector_store.py",r:"The memory shelf. Wraps ChromaDB and the embedding model.",p:["Creates the MiniLM embedding model once.","_store() builds one Chroma collection per user, on first use.","delete_source() removes old chunks of a file before re-adding it.","list_documents() reads chunk metadata to show file names in the sidebar."],c:String.raw`Chroma(
+    collection_name=f"user_{user_id}",
+    embedding_function=self.embeddings,
+    persist_directory=config.CHROMA_DIR,
+)
+
+def delete_source(self, user_id, filename):
+    self._store(user_id).delete(where={"source": filename})`},
+{id:"llm",n:"services/llm_service.py",r:"The brain. Prompts, Groq LLM, chat memory and get_response().",p:["CONDENSE_PROMPT rewrites a follow-up into a standalone question.","ANSWER_PROMPT tells the LLM to use only the context.","get_response() runs the whole question pipeline.","History is trimmed to the last 6 pairs, and sources are de-duplicated with PDF pages shifted by +1."],c:String.raw`standalone = self._condense(question, history)
+docs = self.vector_store.similarity_search(user_id, standalone)
+context = "\n\n".join(
+    f"[{d.metadata.get('source')}] {d.page_content}" for d in docs)
+chain = ANSWER_PROMPT | self.llm | StrOutputParser()
+answer = chain.invoke(
+    {"context": context, "history": history, "question": question})
+history.extend([HumanMessage(question), AIMessage(answer)])
+del history[: -config.MEMORY_TURNS * 2]`},
+{id:"storage",n:"services/storage_service.py",r:"The filing cabinet. Saves originals to S3 or the local uploads folder.",p:["Creates a boto3 client only when S3 is configured.","upload_bytes() writes users/<id>/<file> and returns its location.","_local_path() blocks ../ tricks so files cannot be written outside uploads/."],c:String.raw`def upload_bytes(self, data, key):
+    if self.use_s3:
+        self.client.put_object(
+            Bucket=config.S3_BUCKET_NAME, Key=key, Body=data)
+        return f"s3://{config.S3_BUCKET_NAME}/{key}"
+    path = self._local_path(key)   # checks the path stays inside uploads/
+    path.write_bytes(data)`},
+{id:"main",n:"main.py",r:"The front desk. Flask app, routes and document processing.",p:["Exits early with a clear message if GROQ_API_KEY is missing.","Creates the vector store, storage and RAG service once at startup.","current_user_id() stores an anonymous ID in the session cookie.","process_document() loads by extension, tags chunks with the real file name, drops empty chunks.","Routes: / page, /upload, /query, /documents, /reset."],c:String.raw`def process_document(data, filename):
+    # write bytes to a temp file, choose loader by extension
+    loader = PyPDFLoader(tmp_path)     # or Docx2txtLoader / TextLoader
+    pages = loader.load()
+    for page in pages:
+        page.metadata["source"] = filename
+    chunks = splitter.split_documents(pages)
+    return [c for c in chunks if c.page_content.strip()]
+
+# in /upload:  process -> storage -> delete_source -> add_documents`},
+{id:"web",n:"templates/index.html",r:"The page: a sidebar for uploads and documents, and a chat area.",p:["Sidebar has the upload box, the document list and a Clear conversation button.","Chat area has the messages list and a question form.","Loads style.css and app.js through url_for."],c:String.raw`<input type="file" id="file-input" accept=".pdf,.txt,.md,.docx">
+<form id="composer">
+  <textarea id="question" required></textarea>
+  <button type="submit">Send</button>
+</form>`},
+{id:"css",n:"static/style.css",r:"Colours and layout, defined as CSS variables at the top.",p:["Dark sidebar, light chat area, yellow chips for sources.","One grid layout that stacks on small screens.","Visible focus outlines and reduced-motion support."],c:String.raw`:root { --ink:#15232b; --teal:#0f766e; --marker:#f4c95d; }
+.shell { display:grid; grid-template-columns:320px 1fr; height:100%; }
+@media (max-width:800px) { .shell { grid-template-columns:1fr; } }`},
+{id:"js",n:"static/app.js",r:"Browser logic: uploads, question sending and drawing answers.",p:["uploadFile() posts a FormData file to /upload and shows status.","The submit handler posts the question and replaces a “Searching” placeholder with the answer.","Answers use textContent, so model output cannot inject HTML.","Enter sends, Shift+Enter adds a new line."],c:String.raw`const res = await fetch("/query", {
+  method: "POST",
+  headers: {"Content-Type": "application/json"},
+  body: JSON.stringify({message: text}),
+});
+const data = await res.json();
+pending.querySelector(".text").textContent = data.answer;
+showSources(pending, data.sources);`}
+];
+const ROAD=[
+["Phase 1: Shared and project documents",["Add a scope tag (common or project:name) to chunk metadata","Filter on scope in similarity_search with Chroma’s filter argument","Upload form option: shared or project"]],
+["Phase 2: Answer quality",["Evaluate with RAGAS on 15 to 20 test questions","Add a reranker on the top 10 chunks","Try hybrid search (keyword plus vector)","Tune chunk size and TOP_K using the scores"]],
+["Phase 3: Memory",["Replace the history list with Mem0 or layered memory","Persist chat history so restarts do not lose it"]],
+["Phase 4: Production",["Real login and a users database","Docker image and gunicorn","Background indexing for large files","HTTPS, logging and monitoring"]],
+["Phase 5: Agentic RAG",["Move the pipeline into LangGraph","Add tools such as web search or SQL","Let the agent choose which collection to search"]]
+];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const views=["overview","architecture","flow","files","stack","run","interview","roadmap"];
+function show(){let h=location.hash.slice(1);if(!views.includes(h))h="overview";
+views.forEach(v=>{$("#v-"+v).hidden=v!==h});
+$$("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h));window.scrollTo(0,0)}
+addEventListener("hashchange",show);show();
+function pick(id){const f=FILES.find(x=>x.id===id)||FILES[0];
+$$("#flist button").forEach(b=>b.classList.toggle("on",b.dataset.id===f.id));
+const d=$("#fdetail");d.textContent="";
+const h=document.createElement("h3");h.textContent=f.n;
+const p=document.createElement("p");p.textContent=f.r;
+const ul=document.createElement("ul");f.p.forEach(t=>{const li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
+const pre=document.createElement("pre"),c=document.createElement("code");c.textContent=f.c;pre.appendChild(c);
+d.append(h,p,ul,pre)}
+FILES.forEach(f=>{const b=document.createElement("button");b.textContent=f.n;b.dataset.id=f.id;b.onclick=()=>pick(f.id);$("#flist").appendChild(b)});
+pick("main");
+$$("svg g[data-f]").forEach(g=>g.addEventListener("click",()=>{pick(g.dataset.f);location.hash="files"}));
+$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+$("#t-up").hidden=b.dataset.t!=="up";$("#t-q").hidden=b.dataset.t!=="q"});
+let saved={};try{saved=JSON.parse(localStorage.getItem("kis-road")||"{}")}catch(e){}
+ROAD.forEach(([t,items])=>{const h=document.createElement("h3");h.textContent=t;$("#road").appendChild(h);
+items.forEach(it=>{const l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.checked=!!saved[it];
+i.onchange=()=>{saved[it]=i.checked;try{localStorage.setItem("kis-road",JSON.stringify(saved))}catch(e){}};
+l.append(i," "+it);$("#road").appendChild(l)})});
+</script>
+</body>
+</html>

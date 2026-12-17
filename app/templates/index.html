@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knowledge Intelligence System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Source+Serif+4:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <aside class="library">
+      <h1>Knowledge Intelligence System</h1>
+      <p class="tagline">Upload documents, then ask questions about them.</p>
+      {#<a class="guide-link" href="{{ url_for('static', filename='guide.html') }}" target="_blank" rel="noopener">Open the project guide</a> #}
+
+      <label class="dropzone" id="dropzone" for="file-input">
+        <span class="dz-title">Add a document</span>
+        <span class="dz-hint">PDF, Word, TXT or Markdown. Up to 25 MB.</span>
+        <input type="file" id="file-input" accept=".pdf,.txt,.md,.docx">
+      </label>
+      <p class="upload-status" id="upload-status" role="status"></p>
+
+      <h2>Your documents</h2>
+      <ul class="doc-list" id="doc-list">
+        <li class="doc-empty">Nothing uploaded yet.</li>
+      </ul>
+
+      <button type="button" class="ghost" id="clear-chat">Clear conversation</button>
+    </aside>
+
+    <main class="chat">
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="empty" id="empty-state">
+          <p class="empty-title">Ask about your documents</p>
+          <p>Upload a file on the left, then type a question below. Answers list the pages they came from.</p>
+        </div>
+      </div>
+
+      <form class="composer" id="composer">
+        <label for="question" class="sr-only">Your question</label>
+        <textarea id="question" rows="1" placeholder="Ask a question about your documents" required></textarea>
+        <button type="submit" id="send">Send</button>
+      </form>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
